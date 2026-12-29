@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The browser itself blocks this page from sending anything anywhere. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; img-src data:; form-action 'none'; base-uri 'none'">
+  <title>Meet chat player</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="start">
+    <h1 data-i18n="title"></h1>
+    <p data-i18n="intro"></p>
+    <div class="pickers">
+      <label class="picker" id="video-picker">
+        <input type="file" id="video-input" accept="video/*,.mp4,.webm,.mov,.mkv">
+        <strong data-i18n="video"></strong>
+        <span class="file" data-i18n="choose"></span>
+      </label>
+      <label class="picker" id="chat-picker">
+        <input type="file" id="chat-input" accept=".sbv">
+        <strong data-i18n="chat"></strong>
+        <span class="file" data-i18n="choose"></span>
+      </label>
+    </div>
+    <p class="muted" data-i18n="drop"></p>
+    <p id="error" role="alert"></p>
+    <p class="muted" data-i18n="privacy"></p>
+  </main>
+
+  <main id="player" hidden>
+    <video id="video" controls playsinline></video>
+    <aside>
+      <header>
+        <h2 data-i18n="chat"></h2>
+        <button id="reset" data-i18n="reset"></button>
+      </header>
+      <ol id="messages"></ol>
+      <button id="follow" data-i18n="follow" hidden></button>
+    </aside>
+  </main>
+
+  <script src="chat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

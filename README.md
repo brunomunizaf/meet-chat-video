@@ -4,6 +4,14 @@ Google Meet recordings leave the chat out and save it as a separate `.sbv` file.
 This tool puts it back: a side panel shows each message at the moment it was
 sent, without covering the video.
 
+## Watch in the browser
+
+Open `docs/index.html` and choose the recording and the `.sbv` file. The chat
+follows the video, and clicking a message jumps to it. There is nothing to
+install, and your files never leave your computer.
+
+To get a video file you can share, use the command below.
+
 ## Install
 
 You need Python 3.10+ and [ffmpeg](https://ffmpeg.org). From a clone of this repo:
@@ -44,6 +52,7 @@ Emoji may show up as empty boxes, because text is drawn with a single font.
 
 ```sh
 uv run pytest
+node --test tests/chat.test.js
 ```
 
 Everything runs locally; recordings are never uploaded.
