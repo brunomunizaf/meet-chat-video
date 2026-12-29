@@ -28,6 +28,7 @@ const STRINGS = {
     fromComputer: "From this device",
     fromDrive: "From Google Drive",
     cancel: "Cancel",
+    coffee: "Buy me a coffee",
   },
   pt: {
     title: "Assista à gravação do Meet com o chat",
@@ -56,6 +57,7 @@ const STRINGS = {
     fromComputer: "Deste dispositivo",
     fromDrive: "Do Google Drive",
     cancel: "Cancelar",
+    coffee: "Me pague um café",
   },
   es: {
     title: "Mira la grabación de Meet con su chat",
@@ -84,6 +86,7 @@ const STRINGS = {
     fromComputer: "Desde este dispositivo",
     fromDrive: "Desde Google Drive",
     cancel: "Cancelar",
+    coffee: "Invítame a un café",
   },
   fr: {
     title: "Regardez un enregistrement Meet avec son chat",
@@ -112,6 +115,7 @@ const STRINGS = {
     fromComputer: "Depuis cet appareil",
     fromDrive: "Depuis Google Drive",
     cancel: "Annuler",
+    coffee: "Offrez-moi un café",
   },
   de: {
     title: "Meet-Aufzeichnung mit Chat ansehen",
@@ -140,6 +144,7 @@ const STRINGS = {
     fromComputer: "Von diesem Gerät",
     fromDrive: "Aus Google Drive",
     cancel: "Abbrechen",
+    coffee: "Spendier mir einen Kaffee",
   },
   it: {
     title: "Guarda la registrazione di Meet con la chat",
@@ -168,6 +173,7 @@ const STRINGS = {
     fromComputer: "Da questo dispositivo",
     fromDrive: "Da Google Drive",
     cancel: "Annulla",
+    coffee: "Offrimi un caffè",
   },
   hu: {
     title: "Nézd meg a Meet-felvételt a csevegéssel együtt",
@@ -196,6 +202,7 @@ const STRINGS = {
     fromComputer: "Erről az eszközről",
     fromDrive: "A Google Drive-ból",
     cancel: "Mégse",
+    coffee: "Hívj meg egy kávéra",
   },
   ja: {
     title: "Meet の録画をチャットと一緒に再生",
@@ -224,6 +231,7 @@ const STRINGS = {
     fromComputer: "この端末から",
     fromDrive: "Google ドライブから",
     cancel: "キャンセル",
+    coffee: "コーヒーをおごる",
   },
   zh: {
     title: "观看 Meet 录像并同步显示聊天",
@@ -252,6 +260,7 @@ const STRINGS = {
     fromComputer: "从此设备",
     fromDrive: "从 Google 云端硬盘",
     cancel: "取消",
+    coffee: "请我喝杯咖啡",
   },
 };
 
