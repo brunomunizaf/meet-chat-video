@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The browser itself blocks this page from contacting anyone but Google, which is
-       only used after choosing "Open from Google Drive". -->
+       only used after choosing a file from Google Drive. -->
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/ https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; connect-src https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://content.googleapis.com; worker-src 'self'; media-src 'self' blob:; img-src 'self' data: https://*.gstatic.com; form-action 'none'; base-uri 'none'">
   <title>Meet chat player</title>
@@ -16,26 +16,38 @@
     <h1 data-i18n="title"></h1>
     <p data-i18n="intro"></p>
     <div class="pickers">
-      <label class="picker" id="video-picker">
-        <input type="file" id="video-input" accept="video/*,.mp4,.webm,.mov,.mkv">
+      <button class="picker" id="video-picker">
+        <svg viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v2.5l4-2.5v10l-4-2.5V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
         <strong data-i18n="video"></strong>
         <span class="file" data-i18n="choose"></span>
-      </label>
-      <label class="picker" id="chat-picker">
-        <input type="file" id="chat-input" accept=".sbv">
+      </button>
+      <button class="picker" id="chat-picker">
+        <svg viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8l-5 4V4a1 1 0 0 1 1-1z"/></svg>
         <strong data-i18n="chat"></strong>
         <span class="file" data-i18n="choose"></span>
-      </label>
+      </button>
     </div>
+    <input type="file" id="video-input" accept="video/*,.mp4,.webm,.mov,.mkv" hidden>
+    <input type="file" id="chat-input" accept=".sbv" hidden>
     <p class="muted" data-i18n="drop"></p>
-    <div id="drive" hidden>
-      <button id="drive-open" data-i18n="driveOpen"></button>
-      <p class="muted" data-i18n="driveNote"></p>
-    </div>
     <p id="error" role="alert"></p>
     <p class="muted" data-i18n="privacy"></p>
     <div id="languages"></div>
   </main>
+
+  <dialog id="source" aria-labelledby="source-title">
+    <h2 id="source-title"></h2>
+    <button id="from-computer">
+      <svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10H4V5a1 1 0 0 1 1-1zM2 17h20v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="fromComputer"></span>
+    </button>
+    <button id="from-drive">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6l6.5 11h-6zM8 4.5l3 5.2L5 20l-3-5.200zM9.500 15.500H21.500L18.500 20.500H6.600z"/></svg>
+      <span data-i18n="fromDrive"></span>
+    </button>
+    <p class="muted" data-i18n="driveNote"></p>
+    <button id="source-cancel" data-i18n="cancel"></button>
+  </dialog>
 
   <main id="player" hidden>
     <video id="video" playsinline></video>

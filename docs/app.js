@@ -6,6 +6,7 @@ const video = $("video");
 const list = $("messages");
 
 let videoUrl = null;
+let videoName = null;
 let fromDrive = false;
 let messages = null;
 let current = null;
@@ -90,6 +91,7 @@ function setChat(name, content) {
 function setVideo(name, url, drive) {
   if (videoUrl) URL.revokeObjectURL(videoUrl);
   videoUrl = url;
+  videoName = name;
   fromDrive = drive;
   showFile($("video-picker"), name);
 }
@@ -108,27 +110,28 @@ async function addFiles(files) {
   if (videoUrl && messages) showPlayer();
 }
 
-async function openFromDrive() {
+async function addFromDrive(kind) {
+  const picker = $(`${kind}-picker`);
   showError(null);
-  $("drive-open").disabled = true;
+  picker.disabled = true;
   try {
-    await loadGoogle();
-    await requestToken();
+    await connectDrive();
     const locale = document.documentElement.lang;
-    const recording = await pickVideo(locale, strings.drivePickVideo);
-    const chat = recording && await pickChat(locale, strings.drivePickChat, recording.name);
-    if (!chat) return;
-    // Drive may list the chat without its .sbv extension, so the content decides.
-    if (/^(video\/|application\/vnd\.google-apps)/.test(chat.mimeType)) return showError("badFile");
-    setChat(chat.name, await (await driveFetch(chat, "alt=media")).text());
-    if (!messages) return;
-    setVideo(recording.name, await streamFromDrive(recording), true);
-    showPlayer();
+    if (kind === "video") {
+      const file = await pickVideo(locale, strings.pickVideo);
+      if (file) setVideo(file.name, await streamFromDrive(file), true);
+    } else {
+      const file = await pickChat(locale, strings.pickChat, videoName);
+      // Drive may list the chat without its .sbv extension, so the content decides.
+      if (/^(video\/|application\/vnd\.google-apps)/.test(file?.mimeType)) showError("badFile");
+      else if (file) setChat(file.name, await (await driveFetch(file, "alt=media")).text());
+    }
+    if (videoUrl && messages) showPlayer();
   } catch (error) {
     console.error(error);
     if (!error.cancelled) showError("driveError");
   } finally {
-    $("drive-open").disabled = false;
+    picker.disabled = false;
   }
 }
 
@@ -166,7 +169,7 @@ function closePlayer() {
   video.removeAttribute("src");
   video.load();
   if (videoUrl) URL.revokeObjectURL(videoUrl);
-  videoUrl = messages = null;
+  videoUrl = videoName = messages = null;
   $("reconnect").hidden = true;
   for (const id of ["video", "chat"]) {
     $(`${id}-input`).value = "";
@@ -375,9 +378,42 @@ list.addEventListener("pointerdown", (event) => {
 });
 $("follow").addEventListener("click", () => setFollowing(true));
 $("reset").addEventListener("click", closePlayer);
-for (const id of ["video-input", "chat-input"]) {
-  $(id).addEventListener("change", (event) => addFiles([...event.target.files]));
+// Signing in and streaming need a real web address, not a file opened from disk.
+const driveAvailable = location.protocol.startsWith("http") && Boolean(navigator.serviceWorker);
+if (driveAvailable) answerServiceWorker(reconnect);
+
+let sourceKind = null; // What the open dialog is choosing: "video" or "chat".
+
+function chooseFromComputer(kind) {
+  $(`${kind}-input`).value = ""; // So that choosing the same file again counts as a change.
+  $(`${kind}-input`).click();
 }
+
+for (const kind of ["video", "chat"]) {
+  $(`${kind}-picker`).addEventListener("click", () => {
+    if (!driveAvailable) return chooseFromComputer(kind);
+    sourceKind = kind;
+    $("source-title").textContent = kind === "video" ? strings.pickVideo : strings.pickChat;
+    $("source").showModal();
+  });
+  $(`${kind}-input`).addEventListener("change", (event) => addFiles([...event.target.files]));
+}
+$("from-computer").addEventListener("click", () => {
+  $("source").close();
+  chooseFromComputer(sourceKind);
+});
+$("from-drive").addEventListener("click", () => {
+  $("source").close();
+  addFromDrive(sourceKind);
+});
+$("source-cancel").addEventListener("click", () => $("source").close());
+$("source").addEventListener("click", (event) => {
+  // The dialog's padding also targets it, so check that the click was outside.
+  const box = $("source").getBoundingClientRect();
+  const inside = event.clientX >= box.left && event.clientX <= box.right
+    && event.clientY >= box.top && event.clientY <= box.bottom;
+  if (event.target === $("source") && !inside) $("source").close();
+});
 
 addEventListener("dragover", (event) => {
   event.preventDefault();
@@ -391,10 +427,3 @@ addEventListener("drop", (event) => {
   document.body.classList.remove("dragging");
   addFiles([...event.dataTransfer.files]);
 });
-
-// Signing in and streaming need a real web address, not a file opened from disk.
-if (location.protocol.startsWith("http") && navigator.serviceWorker) {
-  $("drive").hidden = false;
-  $("drive-open").addEventListener("click", openFromDrive);
-  answerServiceWorker(reconnect);
-}

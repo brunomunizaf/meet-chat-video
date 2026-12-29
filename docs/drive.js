@@ -11,6 +11,7 @@ const DRIVE = {
 };
 
 let driveToken = null;
+let driveTokenExpires = 0;
 let driveVideo = null;
 let tokenClient = null;
 
@@ -49,12 +50,19 @@ function requestToken() {
     tokenClient.callback = (response) => {
       if (response.error) return reject(new Error(response.error));
       driveToken = response.access_token;
+      driveTokenExpires = Date.now() + response.expires_in * 1000;
       resolve();
     };
     tokenClient.error_callback = (error) => reject(
       Object.assign(new Error(error.type), { cancelled: error.type === "popup_closed" }));
     tokenClient.requestAccessToken({ prompt: "" });
   });
+}
+
+/** Get ready to pick files, signing in only if the current access is about to end. */
+async function connectDrive() {
+  await loadGoogle();
+  if (Date.now() > driveTokenExpires - 5 * 60 * 1000) await requestToken();
 }
 
 /** Let the user pick one file from the given views. Undefined if cancelled. */
@@ -91,11 +99,11 @@ function pickVideo(locale, title) {
 
 /**
  * Chats have no file type of their own to filter by, but Meet names them after
- * the recording, so the search starts with the recording's name.
+ * the recording, so the search starts with the recording's name if it is already chosen.
  */
 function pickChat(locale, title, videoName) {
   const { DocsView, ViewId } = google.picker;
-  const query = videoName.replace(/\.\w{2,4}$/, "");
+  const query = (videoName || "").replace(/\.\w{2,4}$/, "");
   return pickFile(locale, title, [
     new DocsView(ViewId.DOCS).setQuery(query),
     new DocsView(ViewId.DOCS).setIncludeFolders(true).setEnableDrives(true).setQuery(query),
