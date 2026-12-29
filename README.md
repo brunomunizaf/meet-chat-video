@@ -10,6 +10,10 @@ Open `docs/index.html` and choose the recording and the `.sbv` file. The chat
 follows the video, and clicking a message jumps to it. There is nothing to
 install, and your files never leave your computer.
 
+The page follows the browser's language: English, Portuguese, Spanish, French, German,
+Italian, Hungarian, Japanese or Chinese. To add one, translate the strings in
+`docs/strings.js`.
+
 To get a video file you can share, use the command below.
 
 ## Install
@@ -52,7 +56,7 @@ Emoji may show up as empty boxes, because text is drawn with a single font.
 
 ```sh
 uv run pytest
-node --test tests/chat.test.js
+node --test tests/*.test.js
 ```
 
 Everything runs locally; recordings are never uploaded.

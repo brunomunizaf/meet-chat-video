@@ -1,48 +1,6 @@
 "use strict";
 
-const STRINGS = {
-  en: {
-    title: "Watch a Meet recording with its chat",
-    intro: "Each message shows up at the moment it was sent. Click one to jump there.",
-    video: "Recording",
-    chat: "Chat",
-    choose: "Choose file",
-    drop: "Or drop both files anywhere on this page. The chat is the .sbv file Meet saves with the recording.",
-    privacy: "Your files stay on this computer. Nothing is uploaded.",
-    reset: "Change files",
-    follow: "Back to current message",
-    play: "Play or pause (space)",
-    mute: "Mute (M)",
-    speed: "Playback speed",
-    toggleChat: "Chat history (C)",
-    fullscreen: "Full screen (F)",
-    seek: "Position in the video",
-    badFile: "Use a video and a .sbv chat file.",
-    noMessages: "No messages found in this chat file.",
-    badVideo: "This browser can't play this video. If it is an MP4, it may be incomplete.",
-  },
-  pt: {
-    title: "Assista à gravação do Meet com o chat",
-    intro: "Cada mensagem aparece no momento em que foi enviada. Clique em uma para ir até lá.",
-    video: "Gravação",
-    chat: "Chat",
-    choose: "Escolher arquivo",
-    drop: "Ou solte os dois arquivos em qualquer lugar da página. O chat é o arquivo .sbv que o Meet salva com a gravação.",
-    privacy: "Seus arquivos ficam neste computador. Nada é enviado.",
-    reset: "Trocar arquivos",
-    follow: "Voltar à mensagem atual",
-    play: "Tocar ou pausar (espaço)",
-    mute: "Silenciar (M)",
-    speed: "Velocidade",
-    toggleChat: "Histórico do chat (C)",
-    fullscreen: "Tela cheia (F)",
-    seek: "Posição no vídeo",
-    badFile: "Use um vídeo e um arquivo de chat .sbv.",
-    noMessages: "Nenhuma mensagem encontrada neste arquivo de chat.",
-    badVideo: "Este navegador não consegue tocar este vídeo. Se for um MP4, ele pode estar incompleto.",
-  },
-};
-const language = navigator.language.toLowerCase().startsWith("pt") ? "pt" : "en";
+const language = pickLanguage(navigator.languages);
 const strings = STRINGS[language];
 const $ = (id) => document.getElementById(id);
 const player = $("player");
@@ -60,7 +18,7 @@ const TOAST_SECONDS = 10;
 const IDLE_MS = 3000;
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 
-document.documentElement.lang = language === "pt" ? "pt-BR" : "en";
+document.documentElement.lang = { pt: "pt-BR", zh: "zh-Hans" }[language] || language;
 document.title = strings.title;
 for (const element of document.querySelectorAll("[data-i18n]")) {
   element.textContent = strings[element.dataset.i18n];
