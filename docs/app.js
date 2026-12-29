@@ -38,7 +38,7 @@ function setLanguage(language) {
     element.textContent = strings[element.dataset.i18n];
   }
   for (const [id, key] of [["play", "play"], ["mute", "mute"], ["speed", "speed"],
-    ["chat-toggle", "toggleChat"], ["fullscreen", "fullscreen"], ["seek", "seek"]]) {
+    ["chat-toggle", "toggleChat"], ["fullscreen", "fullscreen"], ["seek", "seek"], ["reset", "reset"]]) {
     $(id).title = strings[key];
     $(id).setAttribute("aria-label", strings[key]);
   }
