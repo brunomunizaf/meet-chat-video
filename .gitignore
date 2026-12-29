@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+dist/
+# Recordings and transcripts are private: never commit them.
+*.mp4
+*.mov
+*.webm
+*.sbv
+!tests/fixtures/*.sbv

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "meet-chat-video"
+version = "0.1.0"
+description = "Put the Google Meet chat back into the recording, in sync."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["pillow>=10.1"]
+
+[project.scripts]
+meet-chat-video = "meet_chat_video.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
