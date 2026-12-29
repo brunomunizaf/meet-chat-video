@@ -1,0 +1,123 @@
+"use strict";
+
+// These identify the app to Google and are public by design: the client ID only
+// works from this site, and the API key is restricted to it and to the Picker API.
+const DRIVE = {
+  clientId: "291434603157-9h2032elev0lhfi29edq8223k5gc976g.apps.googleusercontent.com",
+  apiKey: "",
+  appId: "291434603157",
+  // Grants access only to the files picked by the user, not to the whole Drive.
+  scope: "https://www.googleapis.com/auth/drive.file",
+};
+
+let driveToken = null;
+let driveVideo = null;
+let tokenClient = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => {
+      script.remove();
+      reject(new Error(`Could not load ${src}`));
+    };
+    document.head.append(script);
+  });
+}
+
+/** Google's code is only loaded once the user chooses to use Drive. */
+async function loadGoogle() {
+  if (!globalThis.google?.accounts) await loadScript("https://accounts.google.com/gsi/client");
+  if (!globalThis.gapi) await loadScript("https://apis.google.com/js/api.js");
+  if (!globalThis.google?.picker) {
+    await new Promise((resolve, reject) => {
+      gapi.load("picker", { callback: resolve, onerror: reject });
+    });
+  }
+}
+
+/** Ask Google for access. Opens a popup, so it must follow a click. */
+function requestToken() {
+  return new Promise((resolve, reject) => {
+    tokenClient ||= google.accounts.oauth2.initTokenClient({
+      client_id: DRIVE.clientId,
+      scope: DRIVE.scope,
+      callback: () => {},
+    });
+    tokenClient.callback = (response) => {
+      if (response.error) return reject(new Error(response.error));
+      driveToken = response.access_token;
+      resolve();
+    };
+    tokenClient.error_callback = (error) => reject(
+      Object.assign(new Error(error.type), { cancelled: error.type === "popup_closed" }));
+    tokenClient.requestAccessToken({ prompt: "" });
+  });
+}
+
+/** Let the user pick files from My Drive or shared drives. Empty if cancelled. */
+function pickFiles(locale) {
+  return new Promise((resolve, reject) => {
+    const { picker } = google;
+    new picker.PickerBuilder()
+      .setOAuthToken(driveToken)
+      .setDeveloperKey(DRIVE.apiKey)
+      .setAppId(DRIVE.appId)
+      .setOrigin(location.origin)
+      .setLocale(locale)
+      .enableFeature(picker.Feature.MULTISELECT_ENABLED)
+      .enableFeature(picker.Feature.SUPPORT_DRIVES)
+      .addView(new picker.DocsView(picker.ViewId.DOCS)
+        .setIncludeFolders(true)
+        .setMode(picker.DocsViewMode.LIST))
+      .addView(new picker.DocsView(picker.ViewId.DOCS)
+        .setIncludeFolders(true)
+        .setEnableDrives(true)
+        .setMode(picker.DocsViewMode.LIST))
+      .setCallback((data) => {
+        if (data.action === picker.Action.PICKED) resolve(data.docs);
+        else if (data.action === picker.Action.CANCEL) resolve([]);
+        else if (data.action === picker.Action.ERROR) reject(new Error("Picker failed"));
+      })
+      .build()
+      .setVisible(true);
+  });
+}
+
+async function driveFetch({ id, resourceKey }, query) {
+  const headers = { Authorization: `Bearer ${driveToken}` };
+  if (resourceKey) headers["X-Goog-Drive-Resource-Keys"] = `${id}/${resourceKey}`;
+  const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}`;
+  const response = await fetch(`${url}?supportsAllDrives=true&${query}`, { headers });
+  if (!response.ok) throw new Error(`Drive answered ${response.status}`);
+  return response;
+}
+
+/** Prepare a picked video for playback and return the URL to play it from. */
+async function streamFromDrive(doc) {
+  const response = await driveFetch(doc, "fields=size,mimeType");
+  const { size, mimeType } = await response.json();
+  await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) {
+    await new Promise((resolve) => {
+      navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+    });
+  }
+  driveVideo = { id: doc.id, resourceKey: doc.resourceKey, size: Number(size), type: mimeType };
+  return `drive-stream/${encodeURIComponent(doc.id)}`;
+}
+
+/**
+ * The service worker asks for the video's details here each time, because the
+ * browser may restart it at any moment. `rejected` is a token Drive refused:
+ * access lasts about an hour, less than many recordings.
+ */
+function answerServiceWorker(reconnect) {
+  navigator.serviceWorker.addEventListener("message", async ({ data, ports }) => {
+    if (data.rejected && data.rejected === driveToken) await reconnect();
+    ports[0].postMessage({ ...driveVideo, token: driveToken });
+  });
+}

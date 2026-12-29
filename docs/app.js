@@ -5,7 +5,8 @@ const player = $("player");
 const video = $("video");
 const list = $("messages");
 
-let videoFile = null;
+let videoUrl = null;
+let fromDrive = false;
 let messages = null;
 let current = null;
 let following = true;
@@ -79,43 +80,94 @@ function showFile(picker, name) {
   label.textContent = name || strings.choose;
 }
 
+function setChat(name, content) {
+  const parsed = parseSbv(content);
+  messages = parsed.length ? parsed : null;
+  showFile($("chat-picker"), messages && name);
+  if (!messages) showError("noMessages");
+}
+
+function setVideo(name, url, drive) {
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = url;
+  fromDrive = drive;
+  showFile($("video-picker"), name);
+}
+
 async function addFiles(files) {
   showError(null);
   for (const file of files) {
     if (/\.sbv$/i.test(file.name)) {
-      const parsed = parseSbv(await file.text());
-      messages = parsed.length ? parsed : null;
-      showFile($("chat-picker"), messages && file.name);
-      if (!messages) showError("noMessages");
+      setChat(file.name, await file.text());
     } else if (file.type.startsWith("video/") || /\.(mp4|webm|mov|mkv)$/i.test(file.name)) {
-      videoFile = file;
-      showFile($("video-picker"), file.name);
+      setVideo(file.name, URL.createObjectURL(file), false);
     } else {
       showError("badFile");
     }
   }
-  if (videoFile && messages) open();
+  if (videoUrl && messages) showPlayer();
 }
 
-function open() {
+async function openFromDrive() {
+  showError(null);
+  $("drive-open").disabled = true;
+  try {
+    await loadGoogle();
+    await requestToken();
+    for (const doc of await pickFiles(document.documentElement.lang)) {
+      if (doc.mimeType.startsWith("video/")) {
+        setVideo(doc.name, await streamFromDrive(doc), true);
+      } else if (/\.sbv$/i.test(doc.name)) {
+        setChat(doc.name, await (await driveFetch(doc, "alt=media")).text());
+      } else {
+        showError("badFile");
+      }
+    }
+    if (videoUrl && messages) showPlayer();
+  } catch (error) {
+    console.error(error);
+    if (!error.cancelled) showError("driveError");
+  } finally {
+    $("drive-open").disabled = false;
+  }
+}
+
+/** Resolves once the user has renewed access, which takes a click. */
+function reconnect() {
+  $("reconnect").hidden = false;
+  return new Promise((resolve) => {
+    $("reconnect").onclick = async () => {
+      try {
+        await requestToken();
+      } catch (error) {
+        return console.error(error); // The button stays for another try.
+      }
+      $("reconnect").hidden = true;
+      resolve();
+    };
+  });
+}
+
+// Not named open/close: those would replace window.open, which Google's sign-in uses.
+function showPlayer() {
   list.replaceChildren(...messages.map(renderMessage));
   current = null;
   following = true;
   $("follow").hidden = true;
   $("start").hidden = true;
   player.hidden = false;
-  video.src = URL.createObjectURL(videoFile);
+  video.src = videoUrl;
   update();
   wake();
 }
 
-function close() {
+function closePlayer() {
   if (document.fullscreenElement) document.exitFullscreen();
-  const url = video.src;
   video.removeAttribute("src");
   video.load();
-  if (url) URL.revokeObjectURL(url);
-  videoFile = messages = null;
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = messages = null;
+  $("reconnect").hidden = true;
   for (const id of ["video", "chat"]) {
     $(`${id}-input`).value = "";
     showFile($(`${id}-picker`), null);
@@ -268,9 +320,10 @@ video.addEventListener("ratechange", () => {
 video.addEventListener("timeupdate", update);
 video.addEventListener("seeking", update);
 video.addEventListener("error", () => {
-  if (!videoFile) return;
-  close();
-  showError("badVideo");
+  if (!videoUrl) return;
+  const key = fromDrive ? "driveError" : "badVideo";
+  closePlayer();
+  showError(key);
 });
 
 let wasIdle = false;
@@ -321,7 +374,7 @@ list.addEventListener("pointerdown", (event) => {
   if (event.target === list) setFollowing(false); // the scrollbar
 });
 $("follow").addEventListener("click", () => setFollowing(true));
-$("reset").addEventListener("click", close);
+$("reset").addEventListener("click", closePlayer);
 for (const id of ["video-input", "chat-input"]) {
   $(id).addEventListener("change", (event) => addFiles([...event.target.files]));
 }
@@ -338,3 +391,10 @@ addEventListener("drop", (event) => {
   document.body.classList.remove("dragging");
   addFiles([...event.dataTransfer.files]);
 });
+
+// Signing in and streaming need a real web address, not a file opened from disk.
+if (location.protocol.startsWith("http") && navigator.serviceWorker) {
+  $("drive").hidden = false;
+  $("drive-open").addEventListener("click", openFromDrive);
+  answerServiceWorker(reconnect);
+}

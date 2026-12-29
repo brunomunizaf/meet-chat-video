@@ -26,6 +26,10 @@ button:hover { background: var(--surface); }
 .picker .file { color: var(--accent); overflow-wrap: anywhere; }
 .picker.ready .file { color: var(--text); }
 
+#drive { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+#drive-open { padding: 10px 18px; border: 1px solid var(--accent); border-radius: 20px; }
+#drive-open:disabled { opacity: .5; cursor: progress; }
+
 #languages { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -8px; }
 #languages button { padding: 8px; opacity: .6; }
 #languages button:hover, #languages button[aria-pressed="true"] { opacity: 1; }
@@ -37,6 +41,8 @@ button:hover { background: var(--surface); }
 .glass { background: rgb(20 21 24 / .6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgb(255 255 255 / .1); border-radius: 14px; }
 #player { --muted: #c4c7cc; }
 #player button:hover { background: rgb(255 255 255 / .12); }
+
+#player #reconnect { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 12px 24px; border-radius: 24px; background: var(--accent); color: var(--background); }
 
 /* While the video plays and the mouse rests, only new messages stay on screen. */
 #panel, #controls { transition: opacity .25s, visibility .25s; }

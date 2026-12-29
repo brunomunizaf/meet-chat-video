@@ -20,6 +20,10 @@ const STRINGS = {
     badFile: "Use a video and a .sbv chat file.",
     noMessages: "No messages found in this chat file.",
     badVideo: "This browser can't play this video. If it is an MP4, it may be incomplete.",
+    driveOpen: "Open from Google Drive",
+    driveNote: "Pick the recording and the .sbv file together. This page only gets access to the files you pick.",
+    driveError: "Could not open the files from Google Drive. Check that you can download them and try again.",
+    driveReconnect: "Reconnect to Google Drive",
   },
   pt: {
     title: "Assista à gravação do Meet com o chat",
@@ -40,6 +44,10 @@ const STRINGS = {
     badFile: "Use um vídeo e um arquivo de chat .sbv.",
     noMessages: "Nenhuma mensagem encontrada neste arquivo de chat.",
     badVideo: "Este navegador não consegue tocar este vídeo. Se for um MP4, ele pode estar incompleto.",
+    driveOpen: "Abrir do Google Drive",
+    driveNote: "Selecione a gravação e o arquivo .sbv juntos. Esta página só tem acesso aos arquivos que você escolher.",
+    driveError: "Não foi possível abrir os arquivos do Google Drive. Confira se você pode baixá-los e tente de novo.",
+    driveReconnect: "Reconectar ao Google Drive",
   },
   es: {
     title: "Mira la grabación de Meet con su chat",
@@ -60,6 +68,10 @@ const STRINGS = {
     badFile: "Usa un vídeo y un archivo de chat .sbv.",
     noMessages: "No se encontraron mensajes en este archivo de chat.",
     badVideo: "Este navegador no puede reproducir este vídeo. Si es un MP4, puede que esté incompleto.",
+    driveOpen: "Abrir desde Google Drive",
+    driveNote: "Selecciona la grabación y el archivo .sbv juntos. Esta página solo accede a los archivos que elijas.",
+    driveError: "No se pudieron abrir los archivos de Google Drive. Comprueba que puedes descargarlos e inténtalo de nuevo.",
+    driveReconnect: "Volver a conectar con Google Drive",
   },
   fr: {
     title: "Regardez un enregistrement Meet avec son chat",
@@ -80,6 +92,10 @@ const STRINGS = {
     badFile: "Utilisez une vidéo et un fichier de chat .sbv.",
     noMessages: "Aucun message trouvé dans ce fichier de chat.",
     badVideo: "Ce navigateur ne peut pas lire cette vidéo. S’il s’agit d’un MP4, il est peut-être incomplet.",
+    driveOpen: "Ouvrir depuis Google Drive",
+    driveNote: "Sélectionnez l’enregistrement et le fichier .sbv ensemble. Cette page n’accède qu’aux fichiers que vous choisissez.",
+    driveError: "Impossible d’ouvrir les fichiers depuis Google Drive. Vérifiez que vous pouvez les télécharger et réessayez.",
+    driveReconnect: "Se reconnecter à Google Drive",
   },
   de: {
     title: "Meet-Aufzeichnung mit Chat ansehen",
@@ -100,6 +116,10 @@ const STRINGS = {
     badFile: "Verwende ein Video und eine .sbv-Chatdatei.",
     noMessages: "In dieser Chatdatei wurden keine Nachrichten gefunden.",
     badVideo: "Dieser Browser kann das Video nicht abspielen. Falls es eine MP4-Datei ist, ist sie möglicherweise unvollständig.",
+    driveOpen: "Aus Google Drive öffnen",
+    driveNote: "Wähle die Aufzeichnung und die .sbv-Datei zusammen aus. Diese Seite erhält nur Zugriff auf die ausgewählten Dateien.",
+    driveError: "Die Dateien konnten nicht aus Google Drive geöffnet werden. Prüfe, ob du sie herunterladen darfst, und versuche es erneut.",
+    driveReconnect: "Erneut mit Google Drive verbinden",
   },
   it: {
     title: "Guarda la registrazione di Meet con la chat",
@@ -120,6 +140,10 @@ const STRINGS = {
     badFile: "Usa un video e un file di chat .sbv.",
     noMessages: "Nessun messaggio trovato in questo file di chat.",
     badVideo: "Questo browser non riesce a riprodurre il video. Se è un MP4, potrebbe essere incompleto.",
+    driveOpen: "Apri da Google Drive",
+    driveNote: "Seleziona insieme la registrazione e il file .sbv. Questa pagina accede solo ai file che scegli.",
+    driveError: "Impossibile aprire i file da Google Drive. Verifica di poterli scaricare e riprova.",
+    driveReconnect: "Riconnetti a Google Drive",
   },
   hu: {
     title: "Nézd meg a Meet-felvételt a csevegéssel együtt",
@@ -140,6 +164,10 @@ const STRINGS = {
     badFile: "Egy videót és egy .sbv csevegésfájlt használj.",
     noMessages: "Ebben a csevegésfájlban nincsenek üzenetek.",
     badVideo: "Ez a böngésző nem tudja lejátszani a videót. Ha MP4-fájl, lehet, hogy hiányos.",
+    driveOpen: "Megnyitás a Google Drive-ból",
+    driveNote: "Jelöld ki együtt a felvételt és az .sbv fájlt. Az oldal csak a kiválasztott fájlokhoz fér hozzá.",
+    driveError: "Nem sikerült megnyitni a fájlokat a Google Drive-ból. Ellenőrizd, hogy le tudod-e tölteni őket, majd próbáld újra.",
+    driveReconnect: "Újracsatlakozás a Google Drive-hoz",
   },
   ja: {
     title: "Meet の録画をチャットと一緒に再生",
@@ -160,6 +188,10 @@ const STRINGS = {
     badFile: "動画と .sbv のチャットファイルを使用してください。",
     noMessages: "このチャットファイルにはメッセージがありません。",
     badVideo: "このブラウザではこの動画を再生できません。MP4 の場合、ファイルが不完全な可能性があります。",
+    driveOpen: "Google ドライブから開く",
+    driveNote: "録画と .sbv ファイルを一緒に選択してください。このページがアクセスできるのは、選択したファイルだけです。",
+    driveError: "Google ドライブからファイルを開けませんでした。ダウンロードできることを確認して、もう一度お試しください。",
+    driveReconnect: "Google ドライブに再接続",
   },
   zh: {
     title: "观看 Meet 录像并同步显示聊天",
@@ -180,6 +212,10 @@ const STRINGS = {
     badFile: "请使用一个视频和一个 .sbv 聊天文件。",
     noMessages: "此聊天文件中没有消息。",
     badVideo: "此浏览器无法播放该视频。如果是 MP4 文件，可能不完整。",
+    driveOpen: "从 Google 云端硬盘打开",
+    driveNote: "请同时选择录像和 .sbv 文件。此页面只能访问你选择的文件。",
+    driveError: "无法从 Google 云端硬盘打开文件。请确认你可以下载这些文件，然后重试。",
+    driveReconnect: "重新连接 Google 云端硬盘",
   },
 };
 
