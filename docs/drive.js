@@ -57,33 +57,49 @@ function requestToken() {
   });
 }
 
-/** Let the user pick files from My Drive or shared drives. Empty if cancelled. */
-function pickFiles(locale) {
+/** Let the user pick one file from the given views. Undefined if cancelled. */
+function pickFile(locale, title, views) {
   return new Promise((resolve, reject) => {
     const { picker } = google;
-    new picker.PickerBuilder()
+    const builder = new picker.PickerBuilder()
       .setOAuthToken(driveToken)
       .setDeveloperKey(DRIVE.apiKey)
       .setAppId(DRIVE.appId)
       .setOrigin(location.origin)
       .setLocale(locale)
-      .enableFeature(picker.Feature.MULTISELECT_ENABLED)
+      .setTitle(title)
       .enableFeature(picker.Feature.SUPPORT_DRIVES)
-      .addView(new picker.DocsView(picker.ViewId.DOCS)
-        .setIncludeFolders(true)
-        .setMode(picker.DocsViewMode.LIST))
-      .addView(new picker.DocsView(picker.ViewId.DOCS)
-        .setIncludeFolders(true)
-        .setEnableDrives(true)
-        .setMode(picker.DocsViewMode.LIST))
       .setCallback((data) => {
-        if (data.action === picker.Action.PICKED) resolve(data.docs);
-        else if (data.action === picker.Action.CANCEL) resolve([]);
+        if (data.action === picker.Action.PICKED) resolve(data.docs[0]);
+        else if (data.action === picker.Action.CANCEL) resolve();
         else if (data.action === picker.Action.ERROR) reject(new Error("Picker failed"));
-      })
-      .build()
-      .setVisible(true);
+      });
+    for (const view of views) builder.addView(view.setMode(picker.DocsViewMode.LIST));
+    builder.build().setVisible(true);
   });
+}
+
+function pickVideo(locale, title) {
+  const { DocsView, ViewId } = google.picker;
+  const videos = () => new DocsView(ViewId.DOCS_VIDEOS);
+  return pickFile(locale, title, [
+    videos().setOwnedByMe(false),
+    videos().setOwnedByMe(true),
+    videos().setIncludeFolders(true).setEnableDrives(true),
+  ]);
+}
+
+/**
+ * Chats have no file type of their own to filter by, but Meet names them after
+ * the recording, so the search starts with the recording's name.
+ */
+function pickChat(locale, title, videoName) {
+  const { DocsView, ViewId } = google.picker;
+  const query = videoName.replace(/\.\w{2,4}$/, "");
+  return pickFile(locale, title, [
+    new DocsView(ViewId.DOCS).setQuery(query),
+    new DocsView(ViewId.DOCS).setIncludeFolders(true).setEnableDrives(true).setQuery(query),
+  ]);
 }
 
 async function driveFetch({ id, resourceKey }, query) {

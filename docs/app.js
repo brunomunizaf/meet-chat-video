@@ -114,16 +114,16 @@ async function openFromDrive() {
   try {
     await loadGoogle();
     await requestToken();
-    for (const doc of await pickFiles(document.documentElement.lang)) {
-      if (doc.mimeType.startsWith("video/")) {
-        setVideo(doc.name, await streamFromDrive(doc), true);
-      } else if (/\.sbv$/i.test(doc.name)) {
-        setChat(doc.name, await (await driveFetch(doc, "alt=media")).text());
-      } else {
-        showError("badFile");
-      }
-    }
-    if (videoUrl && messages) showPlayer();
+    const locale = document.documentElement.lang;
+    const recording = await pickVideo(locale, strings.drivePickVideo);
+    const chat = recording && await pickChat(locale, strings.drivePickChat, recording.name);
+    if (!chat) return;
+    // Drive may list the chat without its .sbv extension, so the content decides.
+    if (/^(video\/|application\/vnd\.google-apps)/.test(chat.mimeType)) return showError("badFile");
+    setChat(chat.name, await (await driveFetch(chat, "alt=media")).text());
+    if (!messages) return;
+    setVideo(recording.name, await streamFromDrive(recording), true);
+    showPlayer();
   } catch (error) {
     console.error(error);
     if (!error.cancelled) showError("driveError");
