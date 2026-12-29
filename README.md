@@ -95,10 +95,17 @@ node --test tests/*.test.js
 To add a language, translate the strings in `docs/strings.js` and add a flag to
 `docs/flags/`.
 
-The Google client ID and API key in `docs/drive.js` are public identifiers that
-every visitor's browser receives. They are not secrets, and there is no client
-secret in this project. If you host your own copy, replace them with yours: they
-only work on this project's addresses.
+Google Drive needs a Google API key with access to the Picker API. On Vercel, set
+it as the `GOOGLE_API_KEY` environment variable. Locally, create `docs/config.js`,
+which Git ignores:
+
+```js
+globalThis.GOOGLE_API_KEY = "your key";
+```
+
+Browsers receive this key, so restrict it to your site and to the Picker API in
+Google Cloud. If you host your own copy, also replace `clientId` and `appId` in
+`docs/drive.js` with yours.
 
 ## Support
 

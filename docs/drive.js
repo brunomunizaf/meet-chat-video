@@ -1,10 +1,11 @@
 "use strict";
 
-// These identify the app to Google and are public by design: the client ID only
-// works from this site, and the API key is restricted to it and to the Picker API.
+// The client ID is public and only works from this site. The API key comes from
+// config.js, which is generated on deploy. Browsers still receive it, so what
+// protects it is being restricted to this site and to the Picker API.
 const DRIVE = {
   clientId: "291434603157-9h2032elev0lhfi29edq8223k5gc976g.apps.googleusercontent.com",
-  apiKey: "",
+  apiKey: globalThis.GOOGLE_API_KEY,
   appId: "291434603157",
   // Grants access only to the files picked by the user, not to the whole Drive.
   scope: "https://www.googleapis.com/auth/drive.file",

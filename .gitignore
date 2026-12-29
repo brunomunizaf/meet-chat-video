@@ -9,3 +9,5 @@ dist/
 *.webm
 *.sbv
 !tests/fixtures/*.sbv
+# Generated on deploy, holds the Google API key.
+docs/config.js

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "test -n \"$GOOGLE_API_KEY\" && printf 'globalThis.GOOGLE_API_KEY = \"%s\";\\n' \"$GOOGLE_API_KEY\" > config.js",
+  "outputDirectory": "."
+}
