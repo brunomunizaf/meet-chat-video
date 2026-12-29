@@ -6,9 +6,12 @@ sent, without covering the video.
 
 ## Watch in the browser
 
-Open `docs/index.html` and choose the recording and the `.sbv` file. The chat
-follows the video, and clicking a message jumps to it. There is nothing to
-install, and your files never leave your computer.
+Go to **https://meet-chat-video.vercel.app** and choose the recording and its chat,
+from your device or from Google Drive. The chat follows the video, and clicking
+a message jumps to it. There is nothing to install, and your files are never sent
+to us: see the [privacy policy](https://meet-chat-video.vercel.app/privacy.html).
+
+It also works offline by opening `docs/index.html`, without Google Drive.
 
 The page follows the browser's language: English, Portuguese, Spanish, French, German,
 Italian, Hungarian, Japanese or Chinese. The flags switch between them. To add
@@ -59,4 +62,4 @@ uv run pytest
 node --test tests/*.test.js
 ```
 
-Everything runs locally; recordings are never uploaded.
+The command runs locally; recordings are never uploaded.

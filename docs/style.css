@@ -15,6 +15,11 @@ button { font: inherit; color: var(--accent); background: none; border: 0; paddi
 button:hover { background: var(--surface); }
 :focus-visible, .file-card:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .muted { color: var(--muted); }
+.muted a, #policy a { color: var(--accent); }
+#policy { max-width: 640px; margin: auto; padding: 48px 20px; display: flex; flex-direction: column; gap: 16px; }
+#policy h2 { margin-top: 12px; font-size: 1.15rem; }
+#policy section[lang] { display: flex; flex-direction: column; gap: 16px; }
+#policy hr { width: 100%; margin: 24px 0; border: 0; border-top: 1px solid rgb(255 255 255 / .15); }
 
 body { background: radial-gradient(90vmax 60vmax at 50% -10%, #2f3b52, transparent) var(--background) no-repeat; }
 #start { max-width: 640px; min-height: 100vh; min-height: 100dvh; margin: auto; padding: 32px 20px; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
