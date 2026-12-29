@@ -49,6 +49,7 @@ def test_messages_appear_on_time(tmp_path, start):
          "-f", "lavfi", "-i", "sine=d=6", "-c:a", "aac", str(video)], check=True)
     run(build_parser().parse_args([str(video), str(CHAT), "-o", str(output),
                                    "--start", str(start)]))
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["in.mp4", "out.mp4"]
     assert probe(output)[:2] == (832, 360)
     assert probe(output)[2] == pytest.approx(6 - start, abs=0.1)
 
@@ -68,3 +69,16 @@ def test_messages_appear_on_time(tmp_path, start):
     if start == 0:
         assert max(panel(0.9).tobytes()) < 60
         assert max(panel(1.1).tobytes()) > 150
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_failure_keeps_the_existing_output(tmp_path):
+    video, output = tmp_path / "in.mp4", tmp_path / "out.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=red:s=640x360:d=1",
+                    str(video)], check=True)
+    output.write_text("previous")
+    with pytest.raises(subprocess.CalledProcessError):
+        run(build_parser().parse_args([str(video), str(CHAT), "-o", str(output), "-y",
+                                       "--encoder", "nonexistent"]))
+    assert output.read_text() == "previous"
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["in.mp4", "out.mp4"]

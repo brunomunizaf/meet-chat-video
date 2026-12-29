@@ -19,6 +19,8 @@ meet-chat-video recording.mp4 chat.sbv
 ```
 
 This writes `recording - chat.mp4` next to the original, which is left untouched.
+While it runs, the file is called `recording - chat.partial.mp4`; it can only be
+opened once it is finished and renamed.
 
 Try an excerpt first (times in seconds):
 

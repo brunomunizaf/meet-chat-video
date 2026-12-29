@@ -88,19 +88,27 @@ def run(args) -> Path:
     else:
         quality = ["-b:v", "2500k"]
 
-    with tempfile.TemporaryDirectory() as folder:
-        playlist = write_panels(panel, messages, args.highlight, args.start, end, Path(folder))
-        subprocess.run(
-            ["ffmpeg", "-v", "error", "-stats", "-y",
-             "-ss", str(args.start), "-t", str(end - args.start), "-i", str(args.video),
-             "-f", "concat", "-safe", "0", "-i", str(playlist),
-             "-filter_complex",
-             f"[0:v]pad={width + panel_width}:{height + height % 2}:0:0[video];"
-             f"[video][1:v]overlay={width}:0:eof_action=repeat,format=yuv420p[out]",
-             "-map", "[out]", "-map", "0:a?", "-c:v", args.encoder, *quality,
-             "-c:a", "copy", "-movflags", "+faststart", str(output)],
-            check=True,
-        )
+    # An unfinished MP4 can't be opened, so it only gets its final name once complete.
+    partial = output.with_name(f"{output.stem}.partial{output.suffix}")
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            playlist = write_panels(
+                panel, messages, args.highlight, args.start, end, Path(folder)
+            )
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-stats", "-y",
+                 "-ss", str(args.start), "-t", str(end - args.start), "-i", str(args.video),
+                 "-f", "concat", "-safe", "0", "-i", str(playlist),
+                 "-filter_complex",
+                 f"[0:v]pad={width + panel_width}:{height + height % 2}:0:0[video];"
+                 f"[video][1:v]overlay={width}:0:eof_action=repeat,format=yuv420p[out]",
+                 "-map", "[out]", "-map", "0:a?", "-c:v", args.encoder, *quality,
+                 "-c:a", "copy", "-movflags", "+faststart", str(partial)],
+                check=True,
+            )
+        partial.replace(output)
+    finally:
+        partial.unlink(missing_ok=True)
     return output
 
 
