@@ -11,8 +11,8 @@ follows the video, and clicking a message jumps to it. There is nothing to
 install, and your files never leave your computer.
 
 The page follows the browser's language: English, Portuguese, Spanish, French, German,
-Italian, Hungarian, Japanese or Chinese. To add one, translate the strings in
-`docs/strings.js`.
+Italian, Hungarian, Japanese or Chinese. The flags switch between them. To add
+one, translate the strings in `docs/strings.js` and add a flag to `docs/flags`.
 
 To get a video file you can share, use the command below.
 

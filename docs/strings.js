@@ -183,6 +183,18 @@ const STRINGS = {
   },
 };
 
+const LANGUAGE_NAMES = {
+  en: "English",
+  pt: "Português",
+  es: "Español",
+  fr: "Français",
+  de: "Deutsch",
+  it: "Italiano",
+  hu: "Magyar",
+  ja: "日本語",
+  zh: "中文",
+};
+
 /** First of the user's preferred languages that has a translation, or English. */
 function pickLanguage(preferred) {
   return preferred
@@ -190,4 +202,4 @@ function pickLanguage(preferred) {
     .find((language) => Object.hasOwn(STRINGS, language)) || "en";
 }
 
-if (typeof module !== "undefined") module.exports = { STRINGS, pickLanguage };
+if (typeof module !== "undefined") module.exports = { STRINGS, LANGUAGE_NAMES, pickLanguage };

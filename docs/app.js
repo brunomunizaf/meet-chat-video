@@ -1,7 +1,5 @@
 "use strict";
 
-const language = pickLanguage(navigator.languages);
-const strings = STRINGS[language];
 const $ = (id) => document.getElementById(id);
 const player = $("player");
 const video = $("video");
@@ -18,37 +16,82 @@ const TOAST_SECONDS = 10;
 const IDLE_MS = 3000;
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 
-document.documentElement.lang = { pt: "pt-BR", zh: "zh-Hans" }[language] || language;
-document.title = strings.title;
-for (const element of document.querySelectorAll("[data-i18n]")) {
-  element.textContent = strings[element.dataset.i18n];
+let strings;
+let errorKey = null;
+
+/** The language picked with a flag on a previous visit, if any. */
+function savedLanguage() {
+  try {
+    return localStorage.getItem("language");
+  } catch {
+    return null; // Storage may be blocked; detection still works.
+  }
 }
 
-for (const [id, key] of [["play", "play"], ["mute", "mute"], ["speed", "speed"],
-  ["chat-toggle", "toggleChat"], ["fullscreen", "fullscreen"], ["seek", "seek"]]) {
-  $(id).title = strings[key];
-  $(id).setAttribute("aria-label", strings[key]);
+function setLanguage(language) {
+  strings = STRINGS[language];
+  document.documentElement.lang = { pt: "pt-BR", zh: "zh-Hans" }[language] || language;
+  document.title = strings.title;
+  for (const element of document.querySelectorAll("[data-i18n]")) {
+    element.textContent = strings[element.dataset.i18n];
+  }
+  for (const [id, key] of [["play", "play"], ["mute", "mute"], ["speed", "speed"],
+    ["chat-toggle", "toggleChat"], ["fullscreen", "fullscreen"], ["seek", "seek"]]) {
+    $(id).title = strings[key];
+    $(id).setAttribute("aria-label", strings[key]);
+  }
+  for (const button of $("languages").children) {
+    button.setAttribute("aria-pressed", String(button.lang === language));
+  }
+  showError(errorKey);
 }
+
+function showError(key) {
+  errorKey = key;
+  $("error").textContent = key ? strings[key] : "";
+}
+
+for (const [language, name] of Object.entries(LANGUAGE_NAMES)) {
+  const button = document.createElement("button");
+  const flag = document.createElement("img");
+  flag.src = `flags/${language}.svg`;
+  flag.alt = name;
+  button.lang = language;
+  button.title = name;
+  button.append(flag);
+  button.addEventListener("click", () => {
+    setLanguage(language);
+    try {
+      localStorage.setItem("language", language);
+    } catch { /* Not saved; the choice still holds for this visit. */ }
+  });
+  $("languages").append(button);
+}
+setLanguage(pickLanguage([savedLanguage() || "", ...navigator.languages]));
 $("fullscreen").hidden = !document.fullscreenEnabled;
 
 function showFile(picker, name) {
+  const label = picker.querySelector(".file");
   picker.classList.toggle("ready", Boolean(name));
-  picker.querySelector(".file").textContent = name || strings.choose;
+  // A file name is not translated when the language changes.
+  if (name) delete label.dataset.i18n;
+  else label.dataset.i18n = "choose";
+  label.textContent = name || strings.choose;
 }
 
 async function addFiles(files) {
-  $("error").textContent = "";
+  showError(null);
   for (const file of files) {
     if (/\.sbv$/i.test(file.name)) {
       const parsed = parseSbv(await file.text());
       messages = parsed.length ? parsed : null;
       showFile($("chat-picker"), messages && file.name);
-      if (!messages) $("error").textContent = strings.noMessages;
+      if (!messages) showError("noMessages");
     } else if (file.type.startsWith("video/") || /\.(mp4|webm|mov|mkv)$/i.test(file.name)) {
       videoFile = file;
       showFile($("video-picker"), file.name);
     } else {
-      $("error").textContent = strings.badFile;
+      showError("badFile");
     }
   }
   if (videoFile && messages) open();
@@ -227,7 +270,7 @@ video.addEventListener("seeking", update);
 video.addEventListener("error", () => {
   if (!videoFile) return;
   close();
-  $("error").textContent = strings.badVideo;
+  showError("badVideo");
 });
 
 let wasIdle = false;

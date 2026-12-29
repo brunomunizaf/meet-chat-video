@@ -26,6 +26,12 @@ button:hover { background: var(--surface); }
 .picker .file { color: var(--accent); overflow-wrap: anywhere; }
 .picker.ready .file { color: var(--text); }
 
+#languages { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -8px; }
+#languages button { padding: 8px; opacity: .6; }
+#languages button:hover, #languages button[aria-pressed="true"] { opacity: 1; }
+#languages button[aria-pressed="true"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); }
+#languages img { display: block; width: 30px; height: 20px; border-radius: 3px; }
+
 #player { position: relative; height: 100vh; height: 100dvh; overflow: hidden; background: #000; }
 #video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .glass { background: rgb(20 21 24 / .6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgb(255 255 255 / .1); border-radius: 14px; }
